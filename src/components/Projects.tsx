@@ -23,7 +23,7 @@ const projects: Project[] = [
     icon: Brain,
     gradient: "bg-gradient-to-r from-blue-500 to-blue-300",
     iconColor: "text-blue-500",
-    tags: ["Node.js", "TypeScript", "Google Gemini", "Firebase"],
+    tags: ["Node.js", "TypeScript", "Google Gemini", "Firebase","Model Context Protocol","API Integration"],
     link: "https://github.com/akshaykumaran705/FlowPilot",
     period: "Sep 2025 - Dec 2025"
   },
