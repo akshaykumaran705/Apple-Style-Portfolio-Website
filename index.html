@@ -1,15 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!DOCTYPE html>
-  <html lang="en">
-    <head>
-      <meta charset="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <title>Akshay Kumaran Portfolio Website</title>
-    </head>
+    <title>Akshay Kumaran — Software &amp; AI Engineer</title>
+    <meta
+      name="description"
+      content="Akshay Kumaran Venkatesan — software engineer in Atlanta building reliable systems and automation: agent evaluation pipelines, RPA workflows, APIs and operator dashboards."
+    />
+    <meta name="author" content="Akshay Kumaran Venkatesan" />
+    <link rel="canonical" href="https://akshays-portfolio-bjf6.onrender.com/" />
 
-    <body>
-      <div id="root"></div>
-      <script type="module" src="/src/main.tsx"></script>
-    </body>
-  </html>
-  
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://akshays-portfolio-bjf6.onrender.com/" />
+    <meta property="og:title" content="Akshay Kumaran — Software &amp; AI Engineer" />
+    <meta
+      property="og:description"
+      content="Systems and automation that stay reliable and cheap to run — agent evaluation pipelines, RPA workflows, APIs and the dashboards operators use daily."
+    />
+    <meta
+      property="og:image"
+      content="https://akshays-portfolio-bjf6.onrender.com/og-image.jpg"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Matches the chrome to the active theme on iOS/Android -->
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/og-image.jpg" />
+
+    <!-- Inter gives non-Apple platforms something close to SF Pro.
+         Apple devices resolve to real SF Pro before this is consulted. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+
+    <script>
+      // Resolve the theme before first paint so there is no white flash
+      // on a dark-mode load. Mirrors the logic in src/lib/useTheme.ts.
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var dark =
+            stored === 'dark' ||
+            (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

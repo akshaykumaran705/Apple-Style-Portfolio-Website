@@ -1,219 +1,210 @@
-import { motion } from 'motion/react';
-import { useInView } from 'motion/react';
 import { useRef } from 'react';
-import { Briefcase, GraduationCap, Calendar } from 'lucide-react';
+import { motion, useScroll, useSpring } from 'motion/react';
+import { MarkWork, MarkEducation } from './icons';
+import { ROLES, DEGREES, LEDES, PUBLICATION, type Role, type Degree } from '../content/profile';
+import type { IconComponent } from './icons/types';
+import { Section, Container } from './primitives/Section';
+import { SectionHeading } from './primitives/SectionHeading';
+import { Reveal } from './primitives/Reveal';
+import { VIEWPORT, revealVariants, staggerVariants, transition } from '../lib/motion';
 
-interface WorkExperience {
-  company: string;
-  role: string;
-  period: string;
-  achievements: string[];
-}
-
-interface Education {
-  institution: string;
-  degree: string;
-  period: string;
-}
-
-const workExperiences: WorkExperience[] = [
-  {
-    company: "Springer Capital",
-    role: "Software Engineer Intern",
-    period: "Jun 2025 - Aug 2025",
-    achievements: [
-      "Built enterprise-grade data extraction microservices with Flask-RESTX APIs and PostgreSQL using DLT and OAuth2 authentication, automating Google Calendar and Jira Board data extractions across organizations and reducing manual work from hours to minutes.",
-      "Implemented scalable ETL pipelines via DLT with checkpoint-based resumption and async processing, enabling resumable scans of 250+ calendars with 2,500 events per page and supporting 5 concurrent scans in 24-hour windows.",
-      "Designed robust API architecture with Flask-RESTX, structured JSON logging, error handling, and Prometheus metrics, achieving 30-second timeouts, 3 retry attempts, and 1,000 requests per hour with auto-generated Swagger docs for 15+ endpoints.",
-      "Developed production-ready containerized services using Docker multi-stage builds and PostgreSQL connection pooling, scaling to 100+ records per batch with 7-day cleanup cycles and simplifying multi-environment deployments with docker-compose."
-    ]
-  },
-  {
-    company: "NCR",
-    role: "Business Analyst Summer Intern",
-    period: "May 2023 - Jun 2023",
-    achievements: [
-      "Improved forecasting accuracy by 25% through the development of a product waterfall model using Python, enabling leadership to make more data-driven strategic decisions and improving resource allocation.",
-      "Increased efficiency of market trend analysis by 30% through systematic data collection, tracking, and statistical analysis using SQL and Python, allowing cross-functional teams to identify growth opportunities and adjust strategies faster.",
-      "Delivered actionable business insights that reduced decision-making time by 20% by compiling and modeling complex datasets using data science principles and analytical tools, directly supporting agile planning and execution.",
-      "Enhanced stakeholder alignment and strategic planning impact by driving adoption of machine learning workflows, which boosted report accuracy by 18% and supported evidence-based decisions in key business initiatives."
-    ]
-  }
-];
-
-const education: Education[] = [
-  {
-    institution: "Boston University",
-    degree: "Master of Science, Applied Data Analytics",
-    period: "Sep 2024 - Dec 2025"
-  },
-  {
-    institution: "Vellore Institute of Technology",
-    degree: "Bachelor of Technology, Computer Science and Engineering",
-    period: "Sep 2020 - May 2024"
-  }
-];
-
-function ExperienceCard({ experience, index }: { experience: WorkExperience; index: number }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+/**
+ * The rail that runs down the left of a timeline group. The accent line is
+ * scaled by this group's own scroll progress, so it draws itself as you read
+ * — the detail that makes the timeline feel like one continuous object rather
+ * than a stack of cards.
+ */
+function Rail({ targetRef }: { targetRef: React.RefObject<HTMLDivElement | null> }) {
+  const { scrollYProgress } = useScroll({
+    target: targetRef,
+    offset: ['start 72%', 'end 55%'],
+  });
+  const scaleY = useSpring(scrollYProgress, { stiffness: 140, damping: 32, mass: 0.3 });
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.6, delay: index * 0.2 }}
-      className="relative"
-    >
-      {/* Timeline dot */}
-      <div className="absolute left-0 top-2 w-3 h-3 bg-blue-600 dark:bg-blue-400 rounded-full" />
-      <div className="absolute left-[5px] top-8 w-0.5 h-[calc(100%-2rem)] bg-neutral-200 dark:bg-neutral-800" />
-
-      {/* Content */}
-      <div className="ml-8 pb-12">
-        <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:shadow-xl transition-all duration-300">
-          <div className="flex flex-col md:flex-row md:items-start md:justify-between mb-4">
-            <div>
-              <h3 className="text-2xl text-black dark:text-white mb-1">
-                {experience.role}
-              </h3>
-              <p className="text-lg text-blue-600 dark:text-blue-400">
-                {experience.company}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 mt-2 md:mt-0">
-              <Calendar className="w-4 h-4" />
-              <span className="text-sm">{experience.period}</span>
-            </div>
-          </div>
-
-          <ul className="space-y-3">
-            {experience.achievements.map((achievement, i) => (
-              <motion.li
-                key={i}
-                initial={{ opacity: 0, x: -10 }}
-                animate={isInView ? { opacity: 1, x: 0 } : { opacity: 0, x: -10 }}
-                transition={{ duration: 0.5, delay: index * 0.2 + i * 0.1 }}
-                className="flex items-start gap-3 text-neutral-700 dark:text-neutral-300"
-              >
-                <span className="mt-2 w-1.5 h-1.5 bg-neutral-400 dark:bg-neutral-600 rounded-full flex-shrink-0" />
-                <span className="leading-relaxed">{achievement}</span>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </motion.div>
+    <div aria-hidden className="absolute bottom-0 left-[7px] top-2 w-px bg-line">
+      <motion.div
+        style={{ scaleY }}
+        className="h-full w-full origin-top bg-gradient-to-b from-ink to-graphite"
+      />
+    </div>
   );
 }
 
-function EducationCard({ edu, index }: { edu: Education; index: number }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
+function RoleCard({ item }: { item: Role }) {
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.6, delay: index * 0.2 }}
-      className="relative"
+    <motion.li
+      initial="hidden"
+      whileInView="visible"
+      viewport={VIEWPORT}
+      variants={staggerVariants(0.06)}
+      className="relative pb-10 pl-10 last:pb-0"
     >
-      {/* Timeline dot */}
-      <div className="absolute left-0 top-2 w-3 h-3 bg-purple-600 dark:bg-purple-400 rounded-full" />
-      {index < education.length - 1 && (
-        <div className="absolute left-[5px] top-8 w-0.5 h-[calc(100%-2rem)] bg-neutral-200 dark:bg-neutral-800" />
-      )}
+      {/* Node. The ring picks up the page background so the rail appears to
+          pass behind the dot rather than through it. */}
+      <motion.span
+        variants={revealVariants}
+        transition={transition}
+        className="absolute left-0 top-1.5 grid h-[15px] w-[15px] place-items-center rounded-full bg-canvas ring-4 ring-canvas"
+      >
+        <span className="h-[9px] w-[9px] rounded-full bg-ink" />
+      </motion.span>
 
-      {/* Content */}
-      <div className="ml-8 pb-12">
-        <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:shadow-xl transition-all duration-300">
-          <div className="flex flex-col md:flex-row md:items-start md:justify-between">
-            <div>
-              <h3 className="text-2xl text-black dark:text-white mb-1">
-                {edu.degree}
-              </h3>
-              <p className="text-lg text-purple-600 dark:text-purple-400">
-                {edu.institution}
-              </p>
-            </div>
-            <div className="flex items-center gap-2 text-neutral-600 dark:text-neutral-400 mt-2 md:mt-0">
-              <Calendar className="w-4 h-4" />
-              <span className="text-sm">{edu.period}</span>
-            </div>
+      <motion.div
+        variants={revealVariants}
+        transition={transition}
+        className="group rounded-3xl border border-line bg-elevated p-6 transition-all duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] hover:-translate-y-1 hover:border-line-strong hover:shadow-hover sm:p-8"
+      >
+        <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+          <div>
+            <h3 className="tracking-headline text-xl font-semibold text-ink sm:text-2xl">
+              {item.role}
+            </h3>
+            <p className="mt-1 text-base font-medium text-ink">{item.company}</p>
+          </div>
+          <div className="shrink-0 text-left sm:text-right">
+            <p className="font-mono text-xs uppercase tracking-wider text-ink-3">
+              {item.period}
+            </p>
+            <p className="mt-1 text-xs text-ink-3">{item.location}</p>
           </div>
         </div>
-      </div>
-    </motion.div>
+
+        <ul className="space-y-3.5">
+          {item.achievements.map((achievement, i) => (
+            <li key={i} className="flex gap-3.5 text-[0.95rem] leading-relaxed text-ink-2">
+              <span
+                aria-hidden
+                className="mt-[0.5em] h-1 w-1 shrink-0 rounded-full bg-ink-3 transition-colors duration-500 group-hover:bg-ink"
+              />
+              <span>{achievement}</span>
+            </li>
+          ))}
+        </ul>
+      </motion.div>
+    </motion.li>
+  );
+}
+
+function DegreeCard({ item }: { item: Degree }) {
+  return (
+    <motion.li
+      initial="hidden"
+      whileInView="visible"
+      viewport={VIEWPORT}
+      variants={staggerVariants(0.06)}
+      className="relative pb-10 pl-10 last:pb-0"
+    >
+      <motion.span
+        variants={revealVariants}
+        transition={transition}
+        className="absolute left-0 top-1.5 grid h-[15px] w-[15px] place-items-center rounded-full bg-canvas ring-4 ring-canvas"
+      >
+        <span className="h-[9px] w-[9px] rounded-full bg-graphite" />
+      </motion.span>
+
+      <motion.div
+        variants={revealVariants}
+        transition={transition}
+        className="flex flex-col gap-1 rounded-3xl border border-line bg-elevated p-6 transition-all duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] hover:-translate-y-1 hover:border-line-strong hover:shadow-hover sm:flex-row sm:items-baseline sm:justify-between sm:gap-6 sm:p-8"
+      >
+        <div>
+          <h3 className="tracking-headline text-xl font-semibold text-ink sm:text-2xl">
+            {item.degree}
+          </h3>
+          <p className="mt-1 text-base font-medium text-graphite">{item.institution}</p>
+        </div>
+        <p className="shrink-0 font-mono text-xs uppercase tracking-wider text-ink-3">
+          {item.period}
+        </p>
+      </motion.div>
+    </motion.li>
+  );
+}
+
+function GroupHeader({
+  icon: Icon,
+  title,
+  tone,
+}: {
+  icon: IconComponent;
+  title: string;
+  tone: 'accent' | 'graphite';
+}) {
+  return (
+    <Reveal className="mb-10 flex items-center gap-3.5">
+      <span
+        className={`grid h-10 w-10 place-items-center rounded-xl ${
+          tone === 'accent' ? 'bg-accent-soft text-ink' : 'bg-graphite-soft text-graphite'
+        }`}
+      >
+        <Icon className="h-5 w-5" />
+      </span>
+      <h3 className="tracking-headline text-2xl font-semibold text-ink">{title}</h3>
+    </Reveal>
   );
 }
 
 export function Experience() {
-  const workRef = useRef(null);
-  const eduRef = useRef(null);
-  const workInView = useInView(workRef, { once: true, margin: "-100px" });
-  const eduInView = useInView(eduRef, { once: true, margin: "-100px" });
+  const workRef = useRef<HTMLDivElement>(null);
+  const eduRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section className="py-32 px-6 bg-white dark:bg-black transition-colors duration-500">
-      <div className="max-w-5xl mx-auto">
-        {/* Work Experience Section */}
-        <div ref={workRef} className="mb-24">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={workInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.8 }}
-            className="mb-16"
-          >
-            <div className="flex items-center gap-4 mb-6">
-              <div className="p-3 bg-blue-600 dark:bg-blue-400 rounded-2xl">
-                <Briefcase className="w-7 h-7 text-white dark:text-black" />
-              </div>
-              <h2 className="text-5xl md:text-6xl text-black dark:text-white">
-                Work Experience
-              </h2>
-            </div>
-            <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-2xl">
-              Professional journey building scalable systems and delivering impactful solutions.
-            </p>
-          </motion.div>
+    <Section id="experience" tone="canvas">
+      <Container size="wide">
+        {/* apple.com's `pin-center-left`: the heading column sticks while the
+            content column scrolls past it, so the section keeps its subject
+            on screen the whole way down instead of letting it scroll away.
+            Collapses to a normal stacked flow below lg, where there is no
+            spare width to pin into. */}
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <SectionHeading
+              eyebrow="Experience"
+              title={
+                <>
+                  Where I&rsquo;ve
+                  <br />
+                  built things.
+                </>
+              }
+              lede={LEDES.experience}
+              className="mb-0"
+            />
+          </div>
 
-          <div className="relative">
-            {workExperiences.map((experience, index) => (
-              <ExperienceCard key={experience.company} experience={experience} index={index} />
-            ))}
+          <div>
+            <GroupHeader icon={MarkWork} title="Work" tone="accent" />
+            <div ref={workRef} className="relative mb-20">
+              <Rail targetRef={workRef} />
+              <ul>
+                {ROLES.map((item) => (
+                  <RoleCard key={item.company} item={item} />
+                ))}
+              </ul>
+            </div>
+
+            <GroupHeader icon={MarkEducation} title="Education" tone="graphite" />
+            <div ref={eduRef} className="relative">
+              <Rail targetRef={eduRef} />
+              <ul>
+                {DEGREES.map((item) => (
+                  <DegreeCard key={item.institution} item={item} />
+                ))}
+              </ul>
+            </div>
+
+            <Reveal className="mt-4 rounded-3xl border border-line bg-surface p-6 sm:p-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-ink-3">
+                Publication
+              </p>
+              <p className="mt-2.5 text-[0.95rem] leading-relaxed text-ink">
+                {PUBLICATION.title}
+              </p>
+            </Reveal>
           </div>
         </div>
-
-        {/* Education Section */}
-        <div ref={eduRef}>
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={eduInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.8 }}
-            className="mb-16"
-          >
-            <div className="flex items-center gap-4 mb-6">
-              <div className="p-3 bg-purple-600 dark:bg-purple-400 rounded-2xl">
-                <GraduationCap className="w-7 h-7 text-white dark:text-black" />
-              </div>
-              <h2 className="text-5xl md:text-6xl text-black dark:text-white">
-                Education
-              </h2>
-            </div>
-            <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-2xl">
-              Academic foundation in computer science and data analytics.
-            </p>
-          </motion.div>
-
-          <div className="relative">
-            {education.map((edu, index) => (
-              <EducationCard key={edu.institution} edu={edu} index={index} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+      </Container>
+    </Section>
   );
 }

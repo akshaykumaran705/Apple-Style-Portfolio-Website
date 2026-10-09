@@ -1,116 +1,167 @@
+import { useState } from 'react';
 import { motion } from 'motion/react';
-import { useInView } from 'motion/react';
-import { useRef } from 'react';
-import { Code2, Layers, Cloud, Brain, Database } from 'lucide-react';
+import {
+  IconDrag, MarkLayers, MarkNetwork, MarkPipeline, MarkStore, MarkSyntax,
+} from './icons';
+import type { IconComponent } from './icons/types';
+import { LEDES, SKILL_GROUPS } from '../content/profile';
+import { Section, Container } from './primitives/Section';
+import { SectionHeading } from './primitives/SectionHeading';
+import { Reveal } from './primitives/Reveal';
+import { Marquee } from './primitives/Marquee';
+import { TechGlobeLazy } from '../three/lazy';
+import { VIEWPORT, revealVariants, staggerVariants, transition } from '../lib/motion';
+import { cn } from '../lib/cn';
 
-interface SkillCategory {
-  title: string;
-  icon: any;
-  items: string[];
-}
+/** Marks, paired to the groups in the content layer by id. */
+const GROUP_ICONS: Record<string, IconComponent> = {
+  languages: MarkSyntax,
+  backend: MarkLayers,
+  ai: MarkNetwork,
+  data: MarkStore,
+  devops: MarkPipeline,
+};
 
-const skillCategories: SkillCategory[] = [
-  {
-    title: "Languages",
-    icon: Code2,
-    items: ["Python", "TypeScript", "JavaScript", "SQL", "R", "C++", "Java"]
-  },
-  {
-    title: "Frameworks",
-    icon: Layers,
-    items: ["React", "Node.js", "Express", "FastAPI", "Flask", "Tailwind CSS", "Next.js"]
-  },
-  {
-    title: "Cloud & DevOps",
-    icon: Cloud,
-    items: ["AWS", "GCP", "Docker", "Kubernetes", "CI/CD", "Serverless"]
-  },
-  {
-    title: "AI & ML",
-    icon: Brain,
-    items: ["Google Gemini", "LlamaIndex", "XGBoost", "PyTorch", "RAG", "MCP"]
-  },
-  {
-    title: "Databases",
-    icon: Database,
-    items: ["PostgreSQL", "MongoDB", "InfluxDB", "Firebase", "Redis", "Kafka"]
-  }
-];
+const MARQUEE = SKILL_GROUPS.flatMap((c) => c.items);
 
-function SkillCard({ category, index }: { category: SkillCategory; index: number }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-50px" });
-  const Icon = category.icon;
+export function Skills({ themeKey }: { themeKey: string }) {
+  const [openId, setOpenId] = useState<string>(SKILL_GROUPS[0].id);
 
   return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      whileHover={{ y: -5 }}
-      className="group relative p-8 rounded-3xl bg-gradient-to-br from-white to-neutral-50 dark:from-neutral-900 dark:to-neutral-950 border border-neutral-200 dark:border-neutral-800 shadow-lg hover:shadow-2xl transition-all duration-500"
-    >
-      {/* Glow effect */}
-      <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      
-      <div className="relative z-10">
-        {/* Icon */}
-        <div className="mb-6 inline-block p-4 bg-black dark:bg-white rounded-2xl group-hover:scale-110 transition-transform duration-300">
-          <Icon className="w-8 h-8 text-white dark:text-black" />
+    <Section id="skills" tone="canvas">
+      <Container size="wide">
+        <SectionHeading
+          eyebrow="Technical expertise"
+          title="The toolkit."
+          lede={LEDES.skills}
+          align="center"
+        />
+
+        <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[1fr_1fr] lg:gap-16">
+          {/* Globe */}
+          <Reveal className="lg:sticky lg:top-28">
+            <div className="relative">
+              <div
+                aria-hidden
+                className="absolute inset-[8%] -z-10 rounded-full opacity-40 blur-3xl dark:opacity-70"
+                style={{
+                  background:
+                    'radial-gradient(circle at 35% 30%, var(--accent-soft), transparent 65%), radial-gradient(circle at 70% 70%, var(--graphite-soft), transparent 65%)',
+                }}
+              />
+              <div
+                className="relative aspect-square w-full"
+                role="img"
+                aria-label="An interactive globe of the technologies listed alongside it. Drag to rotate."
+              >
+                <TechGlobeLazy themeKey={themeKey} />
+              </div>
+
+              <p className="mt-2 flex items-center justify-center gap-2 text-sm text-ink-3">
+                <IconDrag className="h-3.5 w-3.5" />
+                Drag to rotate
+              </p>
+            </div>
+          </Reveal>
+
+          {/* Spec list. One row open at a time, like Apple's tech-specs
+              accordion — it keeps the column from becoming a wall of chips. */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT}
+            variants={staggerVariants(0.07)}
+            className="overflow-hidden rounded-[1.75rem] border border-line bg-elevated"
+          >
+            {SKILL_GROUPS.map((category) => {
+              const Icon = GROUP_ICONS[category.id];
+              const open = openId === category.id;
+
+              return (
+                <motion.div
+                  key={category.id}
+                  variants={revealVariants}
+                  transition={transition}
+                  className="hairline-b last:border-b-0"
+                >
+                  <h3>
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(open ? '' : category.id)}
+                      aria-expanded={open}
+                      aria-controls={`panel-${category.id}`}
+                      className="flex w-full items-center gap-4 px-6 py-5 text-left transition-colors duration-300 hover:bg-surface sm:px-7"
+                    >
+                      <span
+                        className={cn(
+                          'grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors duration-500',
+                          open ? 'bg-accent text-canvas' : 'bg-surface text-ink-2'
+                        )}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+
+                      <span className="flex-1">
+                        <span className="tracking-headline block text-lg font-semibold text-ink">
+                          {category.title}
+                        </span>
+                        <span className="mt-0.5 block text-sm text-ink-3">
+                          {category.items.length} technologies
+                        </span>
+                      </span>
+
+                      {/* Plus that rotates into a minus. */}
+                      <span aria-hidden className="relative h-4 w-4 shrink-0 text-ink-3">
+                        <span className="absolute left-0 top-1/2 h-px w-4 -translate-y-1/2 bg-current" />
+                        <span
+                          className={cn(
+                            'absolute left-1/2 top-0 h-4 w-px -translate-x-1/2 bg-current transition-transform duration-500',
+                            'ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+                            open ? 'scale-y-0' : 'scale-y-100'
+                          )}
+                        />
+                      </span>
+                    </button>
+                  </h3>
+
+                  {/* Grid-rows trick: animates height to `auto` on the GPU
+                      without measuring the content first. */}
+                  <div
+                    id={`panel-${category.id}`}
+                    className={cn(
+                      'grid transition-[grid-template-rows,opacity] duration-500',
+                      'ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+                      open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    )}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-6 pb-6 sm:px-7">
+                        <p className="mb-4 max-w-md text-[0.95rem] leading-relaxed text-ink-2">
+                          {category.blurb}
+                        </p>
+                        <ul className="flex flex-wrap gap-2">
+                          {category.items.map((item) => (
+                            <li
+                              key={item}
+                              className="rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-ink-2 transition-colors duration-300 hover:border-accent hover:text-ink"
+                            >
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </motion.div>
         </div>
 
-        {/* Title */}
-        <h3 className="text-2xl mb-6 text-black dark:text-white">
-          {category.title}
-        </h3>
-
-        {/* Skills */}
-        <div className="flex flex-wrap gap-2">
-          {category.items.map((item, i) => (
-            <motion.span
-              key={item}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.8 }}
-              transition={{ duration: 0.4, delay: index * 0.1 + i * 0.05 }}
-              className="px-3 py-1.5 text-sm bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 rounded-full hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors duration-300"
-            >
-              {item}
-            </motion.span>
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-export function Skills() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
-  return (
-    <section ref={ref} className="py-32 px-6 bg-neutral-50 dark:bg-neutral-950 transition-colors duration-500">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.8 }}
-          className="mb-16 text-center"
-        >
-          <h2 className="text-5xl md:text-6xl mb-6 text-black dark:text-white">
-            Technical Expertise
-          </h2>
-          <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto">
-            A comprehensive toolkit for building intelligent, scalable systems.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {skillCategories.map((category, index) => (
-            <SkillCard key={category.title} category={category} index={index} />
-          ))}
-        </div>
-      </div>
-    </section>
+        <Reveal delay={0.1} className="mt-16">
+          <Marquee items={MARQUEE} />
+        </Reveal>
+      </Container>
+    </Section>
   );
 }

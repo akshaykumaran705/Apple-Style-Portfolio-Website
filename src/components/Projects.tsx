@@ -1,211 +1,173 @@
-import { motion } from 'motion/react';
-import { useInView } from 'motion/react';
-import { useRef } from 'react';
-import { ArrowUpRight, Brain, Zap, Bus, Heart, ShoppingBag, Wallet, TrendingUp } from 'lucide-react';
+import { IconArrowUpRight } from './icons';
+import { Container } from './primitives/Section';
+import { SectionHeading } from './primitives/SectionHeading';
+import { ScrollGallery } from './primitives/ScrollGallery';
+import { Reveal } from './primitives/Reveal';
+import { TiltCard, TiltSheen } from './primitives/TiltCard';
+import { PROJECTS, type Project } from '../content/projects';
+import { LEDES } from '../content/profile';
+import { cn } from '../lib/cn';
 
-interface Project {
-  title: string;
-  subtitle: string;
-  description: string;
-  icon: any;
-  gradient: string;
-  iconColor: string;
-  tags: string[];
-  link: string;
-  period: string;
-}
-
-const projects: Project[] = [
-  {
-    title: "FlowPilot",
-    subtitle: "AI-Driven Developer Workday Orchestrator",
-    description: "An AI-powered productivity system that helps developers maintain deep work mode while handling interruptions using the Model Context Protocol (MCP).",
-    icon: Brain,
-    gradient: "bg-gradient-to-r from-blue-500 to-blue-300",
-    iconColor: "text-blue-500",
-    tags: ["Node.js", "TypeScript", "Google Gemini", "Firebase","Model Context Protocol","API Integration"],
-    link: "https://github.com/akshaykumaran705/FlowPilot",
-    period: "Sep 2025 - Dec 2025"
-  },
-  {
-    title: "RhettRoute (BU Smart Bus)",
-    subtitle: "Real-Time Campus Transit Assistant",
-    description: "A real-time transit system developed at BU DS+X Hackathon 2025, providing live shuttle tracking and intelligent journey planning.",
-    icon: Bus,
-    gradient: "bg-gradient-to-r from-red-500 to-red-300",
-    iconColor: "text-red-500",
-    tags: ["React", "TypeScript", "Google Maps API", "Express"],
-    link: "https://github.com/akshaykumaran705/BU-Transit",
-    period: "Oct 2025"
-  },
-  {
-    title: "Personalized Activity Treatment Recommender",
-    subtitle: "Real-Time Health & Wellness Platform",
-    description: "Transforms real-time Apple Watch sensor data into personalized wellness recommendations using signal processing and AI.",
-    icon: Heart,
-    gradient: "bg-gradient-to-r from-green-500 to-green-300",
-    iconColor: "text-green-500",
-    tags: ["Python", "FastAPI", "XGBoost", "LlamaIndex", "InfluxDB"],
-    link: "https://github.com/akshaykumaran705/Fitness-App",
-    period: "Jan 2025 - May 2025"
-  },
-  {
-    title: "RetailSync",
-    subtitle: "Real-Time Retail Management System",
-    description: "Secure, scalable multi-tenant retail management with real-time inventory tracking and analytics, deployed serverlessly on AWS.",
-    icon: ShoppingBag,
-    gradient: "bg-gradient-to-r from-yellow-500 to-yellow-300",
-    iconColor: "text-yellow-500",
-    tags: ["React", "Flask", "PostgreSQL", "Kafka", "AWS"],
-    link: "https://github.com/akshaykumaran705/RetailSync-Secure-Multi-Tenant-Real-Time-Retail-Database-Architecture",
-    period: "Jan 2025 - May 2025"
-  },
-  {
-    title: "Budget Buddy",
-    subtitle: "Intelligent Expense Tracker",
-    description: "Python-based financial management application that analyzes bank statements and provides automated expense categorization.",
-    icon: Wallet,
-    gradient: "bg-gradient-to-r from-purple-500 to-purple-300",
-    iconColor: "text-purple-500",
-    tags: ["Python", "Pandas"],
-    link: "#",
-    period: "Sep 2024 - Dec 2024"
-  },
-  {
-    title: "Insurance Cost Prediction",
-    subtitle: "Multilinear Regression Analysis",
-    description: "Statistical modeling project predicting insurance costs with 77% accuracy based on demographic factors and health metrics.",
-    icon: TrendingUp,
-    gradient: "bg-gradient-to-r from-pink-500 to-pink-300",
-    iconColor: "text-pink-500",
-    tags: ["R", "ggplot2", "Statistical Modeling"],
-    link: "#",
-    period: "Sep 2024 - Dec 2024"
-  }
-];
-
-function ProjectCard({ project, index }: { project: Project; index: number }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
+/**
+ * A highlight card, built the way apple.com builds its product highlights:
+ * a tall portrait tile, the mark on a raised plinth over a soft field, and
+ * the copy stacked underneath. Every card is identical — the grid
+ * differentiates through content, not through six different colours.
+ */
+function ProjectCard({ project }: { project: Project }) {
   const Icon = project.icon;
+  const hasLink = Boolean(project.link);
 
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 50 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 50 }}
-      transition={{ duration: 0.8, delay: index * 0.1 }}
-      className="group relative"
+  const body = (
+    <article
+      className={cn(
+        'group/card relative flex h-full flex-col overflow-hidden rounded-[1.75rem]',
+        'border border-line bg-elevated shadow-soft',
+        'transition-all duration-700 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+        hasLink && 'group-hover/tilt:border-line-strong group-hover/tilt:shadow-hover'
+      )}
     >
-      <a
-        href={project.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block"
-      >
-        {/* Glass card */}
-        <div className="relative overflow-hidden rounded-3xl bg-white/50 dark:bg-neutral-900/50 backdrop-blur-xl border border-neutral-200/50 dark:border-neutral-800/50 shadow-xl hover:shadow-2xl transition-all duration-500 group-hover:scale-[1.02]">
-          {/* Minimal Banner */}
-          <div className={`relative aspect-video overflow-hidden ${project.gradient} dark:opacity-90`}>
-            {/* Geometric background pattern */}
-            <div className="absolute inset-0 opacity-10">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-white rounded-full blur-3xl" />
-              <div className="absolute bottom-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl" />
-            </div>
+      {/* Tile */}
+      <div className="relative aspect-[4/3] shrink-0 overflow-hidden">
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(120% 110% at 20% 10%, color-mix(in oklab, var(--accent) 11%, transparent), transparent 62%), radial-gradient(110% 110% at 85% 95%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 60%)',
+          }}
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.5]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--line) 1px, transparent 1px)',
+            backgroundSize: '40px 40px',
+            maskImage: 'radial-gradient(78% 78% at 50% 50%, #000, transparent 75%)',
+            WebkitMaskImage: 'radial-gradient(78% 78% at 50% 50%, #000, transparent 75%)',
+          }}
+        />
 
-            {/* Content */}
-            <div className="relative h-full flex flex-col items-center justify-center p-8">
-              {/* Icon */}
-              <motion.div
-                whileHover={{ scale: 1.1, rotate: 5 }}
-                transition={{ duration: 0.3 }}
-                className="mb-6"
-              >
-                <div className="p-6 bg-white dark:bg-neutral-900 rounded-3xl shadow-2xl">
-                  <Icon className="w-16 h-16 text-current" />
-                </div>
-              </motion.div>
-
-              {/* Title */}
-              <h3 className="text-4xl text-white dark:text-white text-center drop-shadow-lg">
-                {project.title}
-              </h3>
-            </div>
-
-            {/* Hover overlay */}
-            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            
-            {/* Learn More overlay */}
-            <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-500">
-              <div className="px-6 py-3 bg-white dark:bg-black text-black dark:text-white rounded-full flex items-center gap-2 shadow-xl">
-                Learn More
-                <ArrowUpRight className="w-4 h-4" />
-              </div>
-            </div>
-          </div>
-
-          {/* Content */}
-          <div className="p-8">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <p className={`${project.iconColor} dark:${project.iconColor} mb-2`}>
-                  {project.subtitle}
-                </p>
-              </div>
-              <span className="text-sm text-neutral-500 dark:text-neutral-500 whitespace-nowrap ml-4">
-                {project.period}
-              </span>
-            </div>
-            
-            <p className="text-neutral-700 dark:text-neutral-300 mb-6 leading-relaxed">
-              {project.description}
-            </p>
-
-            {/* Tags */}
-            <div className="flex flex-wrap gap-2">
-              {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1 text-sm bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 rounded-full"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
+        <div className="relative grid h-full place-items-center p-8">
+          <div
+            className={cn(
+              'grid h-24 w-24 place-items-center rounded-[1.6rem] border border-line',
+              'bg-glass shadow-float [transform:translateZ(45px)]',
+              'transition-transform duration-700 ease-[cubic-bezier(0.25,0.1,0.25,1)]',
+              'group-hover/tilt:-translate-y-1.5 group-hover/tilt:scale-[1.04]'
+            )}
+          >
+            <Icon className="h-11 w-11 text-ink" />
           </div>
         </div>
-      </a>
-    </motion.div>
+
+        <TiltSheen />
+      </div>
+
+      {/* Copy */}
+      <div className="flex flex-1 flex-col p-7">
+        <p className="font-mono text-[0.7rem] uppercase tracking-wider text-ink-3">
+          {project.period}
+        </p>
+
+        <h3 className="tracking-headline mt-3 text-2xl font-semibold text-ink">
+          {project.title}
+        </h3>
+        <p className="mt-1.5 text-sm font-medium text-ink-2">{project.subtitle}</p>
+
+        <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-2">
+          {project.description}
+        </p>
+
+        <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line">
+          {project.metrics.map((metric) => (
+            <div key={metric} className="bg-surface px-3 py-2.5">
+              <dd className="text-[0.72rem] font-medium leading-snug text-ink-2">
+                {metric}
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {project.tags.map((tag) => (
+            <li
+              key={tag}
+              className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-medium text-ink-2"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+
+        {hasLink && (
+          <p className="mt-auto inline-flex items-center gap-1.5 pt-7 text-sm font-medium text-ink underline-offset-4 transition-all duration-300 group-hover/tilt:gap-2.5 group-hover/tilt:underline">
+            View on GitHub
+            <IconArrowUpRight className="h-4 w-4" />
+          </p>
+        )}
+      </div>
+    </article>
+  );
+
+  return (
+    <TiltCard className="h-full" max={4}>
+      {hasLink ? (
+        <a
+          href={project.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block h-full rounded-[1.75rem]"
+          aria-label={`${project.title} — ${project.subtitle}. Opens GitHub in a new tab.`}
+        >
+          {body}
+        </a>
+      ) : (
+        // No repository to link to, so this stays a plain card rather than a
+        // dead href a keyboard user would tab into for nothing.
+        body
+      )}
+    </TiltCard>
   );
 }
 
 export function Projects() {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-
   return (
-    <section id="projects" ref={ref} className="py-32 px-6 bg-white dark:bg-black transition-colors duration-500">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-          transition={{ duration: 0.8 }}
-          className="mb-16"
-        >
-          <h2 className="text-5xl md:text-6xl mb-6 text-black dark:text-white">
-            Featured Projects
-          </h2>
-          <p className="text-xl text-neutral-600 dark:text-neutral-400 max-w-2xl">
-            A selection of work spanning AI systems, full-stack applications, and data-driven solutions.
-          </p>
-        </motion.div>
+    // A forced-dark band. apple.com's sections carry `theme-dark`
+    // intrinsically rather than following a preference, and that alternation
+    // is most of what gives the page its rhythm.
+    <section
+      id="work"
+      className="theme-dark relative scroll-mt-24 overflow-hidden bg-canvas py-24 text-ink sm:py-32 lg:py-40"
+    >
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px"
+        style={{
+          background:
+            'linear-gradient(90deg, transparent, var(--line-strong) 20%, var(--line-strong) 80%, transparent)',
+        }}
+      />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {projects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
-          ))}
-        </div>
-      </div>
+      <Container size="wide">
+        <SectionHeading
+          eyebrow="Selected work"
+          title="Things I've shipped."
+          lede={LEDES.work}
+        />
+      </Container>
+
+      {/* Full-bleed scroller: the gutter padding keeps card one under the
+          headline while the rest run off the edge of the screen. */}
+      <Reveal>
+        <ScrollGallery
+          items={PROJECTS}
+          keyFor={(p) => p.title}
+          label="Selected projects"
+          renderItem={(project) => <ProjectCard project={project} />}
+        />
+      </Reveal>
     </section>
   );
 }
